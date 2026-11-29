@@ -1,6 +1,8 @@
 import csv,json,sys,math
 from pathlib import Path
 from decimal import Decimal, InvalidOperation
+# Approved historical exceptions; exact record, field and value only.
+HISTORICAL_EXCEPTIONS = ["1: missing Fylde","1: missing Sødme","2: missing Fylde","2: missing Sødme","3: missing Sødme","4: missing Fylde","4: missing Sødme","7: missing Sødme","8: missing Sødme","22: non-half-point Drikkeglæde=8.8; review historical scale","22: non-half-point Helhed=8.8; review historical scale","22: non-half-point Balance=8.8; review historical scale","22: non-half-point Stilmatch=8.8; review historical scale","26: missing Anbefaling"]
 def validate(root):
     errors=[]; warnings=[]
     def rows(path,required):
@@ -73,7 +75,7 @@ def validate(root):
 if __name__=='__main__':
     try:
         e,w=validate(Path(sys.argv[1] if len(sys.argv)>1 else '.'))
-        for x in w: print('WARNING:',x)
+        for x in w: print('KNOWN HISTORICAL EXCEPTION:' if x in HISTORICAL_EXCEPTIONS else 'WARNING:',x)
         for x in e: print('ERROR:',x)
         sys.exit(bool(e))
     except Exception as exc:

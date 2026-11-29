@@ -1,0 +1,50 @@
+import csv,json,sys,math
+from pathlib import Path
+from decimal import Decimal
+def validate(root):
+    errors=[]; warnings=[]
+    def rows(path,required):
+        with (root/path).open(encoding='utf-8-sig',newline='') as f:
+            reader=csv.DictReader(f,strict=True)
+            if not set(required)<=set(reader.fieldnames or []): raise ValueError(f'{path}: missing columns')
+            for r in reader:
+                if None in r or None in r.values(): raise ValueError(f'{path}: malformed row')
+                yield r
+    scores=['Drikkeglæde','Helhed','Balance','Stilmatch','Genkøb','Anbefaling']
+    seen=set()
+    for r in rows('data/smagninger.csv',['Smagning_ID','Vin','Type','Spor','Stilakse','Gns_score','Fylde','Sødme']+scores):
+        i=int(r['Smagning_ID'])
+        if i<=0 or i in seen: errors.append(f'Invalid or duplicate tasting ID {i}')
+        seen.add(i)
+        if not r['Vin'].strip() or not r['Spor'].strip(): errors.append(f'{i}: missing wine or track')
+        tracks={'Rød':{'Finesse & saftighed','Dybde & balance','Balanceret kraft'},'Hvid':{'Tekstur & mineralitet','Friskhed & mineralitet','Fylde & fad','Frugt & rundhed'}}
+        if r['Type'] in tracks and r['Spor'] not in tracks[r['Type']]: errors.append(f'{i}: invalid track')
+        vals=[]
+        for k in scores+['Fylde','Sødme','Stilakse']:
+            if not r[k].strip():
+                warnings.append(f'{i}: missing {k}'); continue
+            v=Decimal(r[k])
+            if not v.is_finite() or not (0 if k=='Stilakse' else 1)<=v<=10 or v*2%1: errors.append(f'{i}: invalid {k}')
+            if k in scores: vals.append(v)
+        if len(vals)==6 and abs(Decimal(r['Gns_score'])-sum(vals)/6)>Decimal('0.005'): errors.append(f'{i}: incorrect average')
+    seen=set()
+    for r in rows('data/lager.csv',['Vin','Årgang','Antal']):
+        key=(r['Vin'].strip().casefold(),r['Årgang'].strip())
+        if not key[0] or key in seen: errors.append(f'Duplicate or empty stock wine {key}')
+        seen.add(key)
+        if int(r['Antal'])<0: errors.append(f'Negative stock {key}')
+    d=json.loads((root/'sweetspot.json').read_text(encoding='utf-8'))
+    for k in ['red','white']:
+        a=d[k]
+        if len(a)>20 or [x['rank'] for x in a]!=list(range(1,len(a)+1)): errors.append(f'{k}: invalid ranks')
+        names=[x['name'].strip().casefold() for x in a]
+        if not all(names) or len(set(names))!=len(names): errors.append(f'{k}: duplicate or empty candidate')
+    return errors,warnings
+if __name__=='__main__':
+    try:
+        e,w=validate(Path(sys.argv[1] if len(sys.argv)>1 else '.'))
+        for x in w: print('WARNING:',x)
+        for x in e: print('ERROR:',x)
+        sys.exit(bool(e))
+    except Exception as exc:
+        print('ERROR:',exc); sys.exit(1)

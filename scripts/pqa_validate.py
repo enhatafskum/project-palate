@@ -1,6 +1,6 @@
 import csv,json,sys,math
 from pathlib import Path
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 def validate(root):
     errors=[]; warnings=[]
     def rows(path,required):
@@ -23,10 +23,17 @@ def validate(root):
         for k in scores+['Fylde','Sødme','Stilakse']:
             if not r[k].strip():
                 warnings.append(f'{i}: missing {k}'); continue
-            v=Decimal(r[k])
-            if not v.is_finite() or not (0 if k=='Stilakse' else 1)<=v<=10 or v*2%1: errors.append(f'{i}: invalid {k}')
-            if k in scores: vals.append(v)
-        if len(vals)==6 and abs(Decimal(r['Gns_score'])-sum(vals)/6)>Decimal('0.005'): errors.append(f'{i}: incorrect average')
+            try: v=Decimal(r[k])
+            except InvalidOperation:
+                errors.append(f'{i}: invalid {k}={r[k]!r}'); continue
+            if not v.is_finite() or not (0 if k=='Stilakse' else 1)<=v<=10: errors.append(f'{i}: invalid {k}')
+            if v.is_finite() and v*2%1: warnings.append(f'{i}: non-half-point {k}={v}; review historical scale')
+            if k in scores and v.is_finite(): vals.append(v)
+        if len(vals)==6:
+            try:
+                avg=Decimal(r['Gns_score'])
+                if not avg.is_finite() or abs(avg-sum(vals)/6)>Decimal('0.005'): errors.append(f'{i}: incorrect Gns_score={r["Gns_score"]!r}; expected {sum(vals)/6:.2f}')
+            except InvalidOperation: errors.append(f'{i}: missing or invalid Gns_score={r["Gns_score"]!r}; expected {sum(vals)/6:.2f}')
     seen=set()
     for r in rows('data/lager.csv',['Vin','Årgang','Antal']):
         key=(r['Vin'].strip().casefold(),r['Årgang'].strip())
@@ -39,6 +46,18 @@ def validate(root):
         if len(a)>20 or [x['rank'] for x in a]!=list(range(1,len(a)+1)): errors.append(f'{k}: invalid ranks')
         names=[x['name'].strip().casefold() for x in a]
         if not all(names) or len(set(names))!=len(names): errors.append(f'{k}: duplicate or empty candidate')
+    if 'rebuy' in d:
+        a=d['rebuy']
+        if [x['rank'] for x in a]!=list(range(1,len(a)+1)): errors.append('rebuy: invalid ranks')
+        names=[x['name'].strip().casefold() for x in a]
+        if not all(names) or len(set(names))!=len(names): errors.append('rebuy: duplicate or empty wine')
+        for x in a:
+            for k in ['desire','overall']:
+                try:
+                    v=Decimal(str(x[k]).replace(',','.'))
+                    if not v.is_finite() or not 1<=v<=10: errors.append(f'rebuy: invalid {k} for {x["name"]}')
+                except (InvalidOperation,KeyError): errors.append(f'rebuy: missing or invalid {k} for {x["name"]}')
+    else: warnings.append('rebuy: missing list')
     return errors,warnings
 if __name__=='__main__':
     try:

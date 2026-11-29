@@ -17,7 +17,7 @@ class PQA(unittest.TestCase):
     def stock(self,*rows):
         (self.root/'data/lager.csv').write_text('Vin,Årgang,Antal\n'+'\n'.join(rows)+'\n',encoding='utf-8')
     def candidates(self,rank):
-        (self.root/'sweetspot.json').write_text(json.dumps({'red':[{'rank':rank,'name':'Test'}],'white':[]}),encoding='utf-8')
+        (self.root/'sweetspot.json').write_text(json.dumps({'red':[{'rank':rank,'name':'Test'}],'white':[],'rebuy':[]}),encoding='utf-8')
     def test_valid(self): self.assertEqual(validate(self.root),([],[]))
     def test_duplicate_id(self):
         self.tasting(self.row,self.row); self.assertTrue(validate(self.root)[0])
@@ -35,6 +35,16 @@ class PQA(unittest.TestCase):
         self.tasting('1,Test'); self.assertRaises(ValueError,validate,self.root)
     def test_missing_historical(self):
         self.tasting(self.row.replace(',7.5,',',,')); e,w=validate(self.root); self.assertFalse(e); self.assertTrue(w)
+    def test_missing_average(self):
+        self.tasting(self.row.replace(',7.5,8,',',7.5,,'))
+        e,w=validate(self.root); self.assertTrue(any('Gns_score' in x for x in e))
+    def test_invalid_numeric(self):
+        self.tasting(self.row.replace(',7.5,',',bad,'))
+        e,w=validate(self.root); self.assertTrue(any('Stilakse' in x for x in e))
+    def test_rebuy(self):
+        p=self.root/'sweetspot.json'
+        d=json.loads(p.read_text()); d['rebuy']=[{'rank':2,'name':'Test','desire':'11','overall':'8,5'}]
+        p.write_text(json.dumps(d)); e,w=validate(self.root); self.assertEqual(len(e),2)
     def test_track(self):
         self.tasting(self.row.replace('Balanceret kraft','Unknown')); self.assertTrue(validate(self.root)[0])
 if __name__=='__main__': unittest.main()

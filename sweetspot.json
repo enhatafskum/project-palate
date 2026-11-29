@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "Project_PALATE_Sweetspot.md",
-  "sourceSnapshotDate": "2026-11-07",
+  "sourceSnapshotDate": "2026-11-29",
   "updatePolicy": "Manual export after explicit approval in PALATE conversation; never auto-edit master",
   "red": [
     {
@@ -98,15 +98,15 @@
     },
     {
       "rank": 2,
-      "name": "Finca Sandoval – Aurora",
-      "price": "199 kr./3 (2023), udvidet",
-      "why": "Stilmatch: Aurora er interessant som et hvidvinsspor uden for Bourgogne, hvor tekstur og friskhed kan gå hånd i hånd.\nPotentiale: Den kan udfordre din Chardonnay-præference uden at give køb på kompleksitet og balance.\nForbehold: Druesammensætning og stil skal verificeres; den er ikke nødvendigvis en fadpræget Chardonnay-erstatning."
+      "name": "Rafael Palacios – Louro do Bolo",
+      "price": "148–165 kr./6 (2024 historik); 155,41 kr./6 (2025, 27.11.2026), udvidet",
+      "why": "Førsteprioritet inden for Godello; forventet cremet og mineralsk elegance, diskret fad, friskhed og kompleksitet; 14 % alkohol giver risiko for tyngde. Årgang 2024: 93 point hos WA, Vinous og Jeb Dunnuck ifølge gengivne anmeldelser. Købsmål 148–150 kr.; ikke smagt."
     },
     {
       "rank": 3,
-      "name": "Maison Roche de Bellene – Chardonnay Cuvée Réserve",
-      "price": "159 kr./6 (2022), udvidet",
-      "why": "Stilmatch: Cuvée Réserve er relevant for din interesse for Bourgogne-Chardonnay med diskret, integreret fad.\nPotentiale: Målet er at finde struktur og dybde uden den tyngde, du oplevede i en Meursault-reference.\nForbehold: Fadniveau og stilmatch er ikke tilstrækkeligt dokumenteret for denne årgang."
+      "name": "Finca Sandoval – Aurora",
+      "price": "199 kr./3 (2023), udvidet",
+      "why": "Stilmatch: Aurora er interessant som et hvidvinsspor uden for Bourgogne, hvor tekstur og friskhed kan gå hånd i hånd.\nPotentiale: Den kan udfordre din Chardonnay-præference uden at give køb på kompleksitet og balance.\nForbehold: Druesammensætning og stil skal verificeres; den er ikke nødvendigvis en fadpræget Chardonnay-erstatning."
     },
     {
       "rank": 4,
@@ -116,27 +116,45 @@
     },
     {
       "rank": 5,
+      "name": "Emilio Moro – El Zarzal Godello",
+      "price": "209,95 kr./6 (2024), særlig",
+      "why": "Fadlagret Godello; potentiale for cremet og mineralsk elegance. Pris over primærrammen; kvalitet på tværs af årgange skal undersøges nærmere."
+    },
+    {
+      "rank": 6,
+      "name": "Maison Roche de Bellene – Chardonnay Cuvée Réserve",
+      "price": "159 kr./6 (2022), udvidet",
+      "why": "Stilmatch: Cuvée Réserve er relevant for din interesse for Bourgogne-Chardonnay med diskret, integreret fad.\nPotentiale: Målet er at finde struktur og dybde uden den tyngde, du oplevede i en Meursault-reference.\nForbehold: Fadniveau og stilmatch er ikke tilstrækkeligt dokumenteret for denne årgang."
+    },
+    {
+      "rank": 7,
+      "name": "Verum – Ulterior Albillo Real",
+      "price": "99–149 kr. (2020; 99 kr. ved 3 ikke endeligt verificeret), primær",
+      "why": "Tekstur, friskhed og kompleksitet; amfora og diskret fad. Risiko for moden, urtepræget eller bitter karakter. 95 Tim Atkin for 2020 ifølge tidligere dokumentation."
+    },
+    {
+      "rank": 8,
       "name": "Markowitsch – Chardonnay Ried Schüttenberg",
       "price": "284,95 kr./6 (2022), særlig",
       "why": "Stilmatch: Markowitsch er en producent, du allerede har haft en meget god oplevelse med på Pinot Noir.\nPotentiale: Schüttenberg kan give seriøs Chardonnay med mineralitet, struktur og et mere ambitiøst udtryk.\nForbehold: Den kan være for fyldig eller fadpræget i forhold til dit Chardonnay-sweetspot."
     },
     {
-      "rank": 6,
+      "rank": 9,
+      "name": "Casar de Burbia – Godello",
+      "price": "Ca. 100 kr. (2025), primær",
+      "why": "Mineralsk elegance og tekstur fra gærrester; kun begrænset træmodning (5 % ifølge tidligere producentopslag). Risiko for for diskret fadpræg."
+    },
+    {
+      "rank": 10,
       "name": "La Chablisienne – Cuvée Philipson Bourgogne Chardonnay",
       "price": "89 kr./6 (2024), primær",
       "why": "Stilmatch: Denne Bourgogne Chardonnay kan være et attraktivt hverdagsforsøg på grund af den lave referencepris.\nPotentiale: Den er relevant, hvis friskhed og ren frugt fylder mere end fad og stor kompleksitet.\nForbehold: Lav pris alene gør den ikke til et godt PALATE-køb; kvalitetsmatch er endnu usikkert."
     },
     {
-      "rank": 7,
+      "rank": 11,
       "name": "Heribert Boch – Trittenheimer Apotheke Urstück GG Riesling",
       "price": "159 kr. (2024), udvidet",
       "why": "Stilmatch: Urstück GG kan udforske din interesse for seriøs Riesling med struktur og længde.\nPotentiale: Det er især spændende som et alternativ til de Riesling-vine, du har haft glæde af ved den rette serveringstemperatur.\nForbehold: Sødmegrad, modenhed og syreprofil skal kontrolleres, da de er afgørende for dit match."
-    },
-    {
-      "rank": 8,
-      "name": "Boussard – La Chênaie Bourgogne Chardonnay",
-      "price": "Ca. 166 kr.; årgang uafklaret, udvidet",
-      "why": "Stilmatch: La Chênaie er en mulig kandidat i dit foretrukne Chardonnay-område mellem friskhed og diskret fylde.\nPotentiale: Den kan være relevant, hvis den viser præcision og tekstur uden tungt fad.\nForbehold: Identitet, årgang og producentoplysninger er uafklarede; den må ikke anbefales til køb før verificering."
     }
   ],
   "rebuy": [
@@ -163,7 +181,17 @@
       "priceSource": "https://www.vildmedvin.dk/hubert-bouzereau-gruere-et-filles-bourgogne-aligote-2022"
     },
     {
-      "rank": 3,
+      "name": "Kendall-Jackson Vintner’s Reserve Chardonnay 2024",
+      "type": "Hvid",
+      "desire": "9,5",
+      "overall": "9,5",
+      "priceReference": "Ukendt",
+      "priceNote": "Ingen verificeret prisreference",
+      "priceStatus": "ukendt",
+      "rank": 3
+    },
+    {
+      "rank": 4,
       "name": "Philipp Kuhn Riesling Tradition (årgang ikke registreret)",
       "type": "Hvid",
       "desire": "9,5",
@@ -174,7 +202,7 @@
       "priceStatus": "observeret reference"
     },
     {
-      "rank": 4,
+      "rank": 5,
       "name": "Axel Pauly Spätburgunder Réserve 2023",
       "type": "Rød",
       "desire": "9",
@@ -185,7 +213,7 @@
       "priceStatus": "observeret reference"
     },
     {
-      "rank": 5,
+      "rank": 6,
       "name": "Markowitsch Pinot Noir ØKO 2025",
       "type": "Rød",
       "desire": "9",
@@ -196,7 +224,7 @@
       "priceStatus": "observeret reference"
     },
     {
-      "rank": 6,
+      "rank": 7,
       "name": "Clos Bellane Côtes du Rhône Villages Valréas 2023",
       "type": "Rød",
       "desire": "9",
@@ -207,7 +235,7 @@
       "priceStatus": "historisk tilbud"
     },
     {
-      "rank": 7,
+      "rank": 8,
       "name": "Cantine Paradiso 1954 Primitivo 2023",
       "type": "Rød",
       "desire": "9",
@@ -218,7 +246,7 @@
       "priceStatus": "observeret reference"
     },
     {
-      "rank": 8,
+      "rank": 9,
       "name": "Prosper Maufoux Mâcon-Villages 2024",
       "type": "Hvid",
       "desire": "9",
@@ -229,7 +257,7 @@
       "priceStatus": "observeret reference"
     },
     {
-      "rank": 9,
+      "rank": 10,
       "name": "Rudi Rüttger Neuleininger Sonnenberg Spätburgunder Réserve 2022",
       "type": "Rød",
       "desire": "9 ved optimal temperatur (~15 °C), ellers 7",

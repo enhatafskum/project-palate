@@ -45,6 +45,14 @@ class PQA(unittest.TestCase):
         p=self.root/'sweetspot.json'
         d=json.loads(p.read_text()); d['rebuy']=[{'rank':2,'name':'Test','desire':'11','overall':'8,5'}]
         p.write_text(json.dumps(d)); e,w=validate(self.root); self.assertEqual(len(e),2)
+    def test_temperature_rebuy(self):
+        name='Rudi Rüttger Neuleininger Sonnenberg Spätburgunder Réserve'
+        self.tasting(f'23,{name},Rød,Finesse & saftighed,3,7.5,3,3,7.5,7.5,8.5,7.5,7,7',f'24,{name},Rød,Finesse & saftighed,3,9,5,5,9,9,9,9,9,9')
+        p=self.root/'sweetspot.json'
+        d=json.loads(p.read_text()); d['rebuy']=[{'rank':1,'name':name+' 2022','desire':'9 ved optimal temperatur (~15 °C), ellers 7','overall':'9 ved optimal temperatur'}]
+        p.write_text(json.dumps(d)); self.assertEqual(validate(self.root)[0],[])
+        self.tasting(self.row)
+        self.assertTrue(validate(self.root)[0])
     def test_track(self):
         self.tasting(self.row.replace('Balanceret kraft','Unknown')); self.assertTrue(validate(self.root)[0])
 if __name__=='__main__': unittest.main()

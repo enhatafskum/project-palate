@@ -12,10 +12,12 @@ def validate(root):
                 yield r
     scores=['Drikkeglæde','Helhed','Balance','Stilmatch','Genkøb','Anbefaling']
     seen=set()
+    tasting_records={}
     for r in rows('data/smagninger.csv',['Smagning_ID','Vin','Type','Spor','Stilakse','Gns_score','Fylde','Sødme']+scores):
         i=int(r['Smagning_ID'])
         if i<=0 or i in seen: errors.append(f'Invalid or duplicate tasting ID {i}')
         seen.add(i)
+        tasting_records[i]=r
         if not r['Vin'].strip() or not r['Spor'].strip(): errors.append(f'{i}: missing wine or track')
         tracks={'Rød':{'Finesse & saftighed','Dybde & balance','Balanceret kraft'},'Hvid':{'Tekstur & mineralitet','Friskhed & mineralitet','Fylde & fad','Frugt & rundhed'}}
         if r['Type'] in tracks and r['Spor'] not in tracks[r['Type']]: errors.append(f'{i}: invalid track')
@@ -54,7 +56,16 @@ def validate(root):
         for x in a:
             for k in ['desire','overall']:
                 try:
-                    v=Decimal(str(x[k]).replace(',','.'))
+                    raw=str(x[k])
+                    special={'desire':'9 ved optimal temperatur (~15 °C), ellers 7','overall':'9 ved optimal temperatur'}
+                    if x['name']=='Rudi Rüttger Neuleininger Sonnenberg Spätburgunder Réserve 2022' and raw==special[k]:
+                        field={'desire':'Genkøb','overall':'Helhed'}[k]
+                        a23=tasting_records.get(23,{})
+                        a24=tasting_records.get(24,{})
+                        if not all('Neuleininger Sonnenberg' in a.get('Vin','') for a in [a23,a24]) or Decimal(a24.get(field,''))!=9 or (k=='desire' and Decimal(a23.get(field,''))!=7):
+                            errors.append(f'rebuy: conditional score not supported by tastings 23/24: {k}')
+                        continue
+                    v=Decimal(raw.replace(',','.'))
                     if not v.is_finite() or not 1<=v<=10: errors.append(f'rebuy: invalid {k} for {x["name"]}')
                 except (InvalidOperation,KeyError): errors.append(f'rebuy: missing or invalid {k} for {x["name"]}')
     else: warnings.append('rebuy: missing list')

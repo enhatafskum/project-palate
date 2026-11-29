@@ -7,7 +7,10 @@ self.addEventListener("activate",event=>{event.waitUntil((async()=>{
   await self.clients.claim();
 })());});
 self.addEventListener("fetch",event=>{
-  if(event.request.mode!=="navigate"||new URL(event.request.url).origin!==self.location.origin)return;
+  const url=new URL(event.request.url);
+  const scope=new URL(self.registration.scope);
+  if(event.request.mode!=="navigate"||url.origin!==scope.origin||
+     ![scope.pathname,scope.pathname+"index.html"].includes(url.pathname))return;
   event.respondWith((async()=>{
     try{
       const response=await fetch(event.request,{cache:"no-store"});

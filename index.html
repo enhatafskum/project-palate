@@ -1446,6 +1446,7 @@ function loadPalateData(){
         stock,note:r["Note"]||"",eventId:r["Smagning_ID"]
       };
     });
+    for(const row of smagRows)row["Årgang"]=cleanYear(row["Årgang"]||"");
     palateTastingEvents=smagRows;
     palateOpenStock=lagerRows;
     setupPalateRadar();
@@ -1748,7 +1749,7 @@ let palateSweetKind="red";
 function palateReferencePrice(w){
  const str=String(w.price||"");
  if(/USD|uafklaret/i.test(str))return Infinity;
- const match=str.match(/(\d[\d.,]*)\s*kr\b/i);
+ const match=str.match(/(\d[\d.,]*)(?:\s*[–-]\s*\d[\d.,]*)?\s*kr\b/i);
  if(!match)return Infinity;
  const raw=match[1].replace(/\.(?=\d{3}\b)/g,"").replace(",",".");
  return Number(raw);
@@ -1777,7 +1778,7 @@ function renderPalateSweetspot(){
   const title=document.createElement("strong");title.textContent=w.name;
   const secondary=document.createElement("span");secondary.className="palate-sweet-price";secondary.textContent=isRebuy?"Genkøbslyst "+w.desire+"/10 · Helhed "+w.overall+"/10 · Pris: "+(w.priceReference||"ikke registreret"):"Prisreference: "+w.price;
   heading.append(title,secondary);const chevron=document.createElement("span");chevron.className="palate-sweet-chevron";chevron.textContent="⌄";summary.append(rank,heading,chevron);
-  const detail=document.createElement("div");detail.className="palate-sweet-detail";detail.textContent=isRebuy?"Tidligere smagt · "+w.type+". Vurderingen er hentet fra den godkendte genkøbsliste. "+(w.priceNote||"Pris kontrolleres ved køb."):w.why;detail.style.whiteSpace="pre-line";
+  const detail=document.createElement("div");detail.className="palate-sweet-detail";detail.textContent=isRebuy?"Tidligere smagt · "+w.type+". Vurderingen er hentet fra den godkendte genkøbsliste. "+(w.priceNote||"Pris kontrolleres ved køb."):(w.rationale && w.rationale!==w.why?w.rationale+"\n\n"+w.why:w.why);detail.style.whiteSpace="pre-line";
   if(isRebuy){
    const match=palateRebuyTastingMatch(w.name);
    if(match){

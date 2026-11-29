@@ -16,3 +16,9 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest discover -s scripts -p 'test_pqa.py' -v
       - run: python scripts/pqa_validate.py .
+      - name: Compare all exports with the verified Library snapshot
+        run: python scripts/pqa_sources.py
+      - name: Install browser test driver
+        run: python -m pip install playwright==1.56.0
+      - name: Exercise app and dashboard in desktop and mobile Chrome
+        run: python scripts/pqa_browser.py

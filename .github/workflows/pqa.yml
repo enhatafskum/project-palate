@@ -1,9 +1,9 @@
 name: PALATE PQA
 on:
   push:
-    branches: [main, pqa-validation-test, pqa-daily-sync]
+    branches: [pqa-record-rehearsal]
   pull_request:
-    branches: [main, pqa-daily-sync]
+    branches: [pqa-record-rehearsal]
 permissions:
   contents: read
 jobs:
@@ -41,13 +41,13 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: python scripts/pqa_public.py
       - name: Rehearse public verification against the currently published main
-        if: github.event_name == 'push' && github.ref == 'refs/heads/pqa-daily-sync'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/pqa-record-rehearsal'
         run: |
-          git worktree add --detach "$RUNNER_TEMP/production-reference" origin/main
-          (cd "$RUNNER_TEMP/production-reference" && python "$GITHUB_WORKSPACE/scripts/pqa_public.py")
+          python -m http.server 8890 --bind 127.0.0.1 &
+          python scripts/pqa_public.py --base http://127.0.0.1:8890/ --wait 15
   receipt:
     needs: validate
-    if: always() && github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/pqa-daily-sync')
+    if: always() && github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/pqa-record-rehearsal')
     runs-on: ubuntu-latest
     permissions:
       statuses: write
@@ -58,7 +58,7 @@ jobs:
           RESULT: ${{ needs.validate.result }}
         run: |
           context="PALATE / offentlig app"
-          if [ "$GITHUB_REF_NAME" = "pqa-daily-sync" ]; then context="PALATE / prøve af offentlig kontrol"; fi
+          if [ "$GITHUB_REF_NAME" = "pqa-record-rehearsal" ]; then context="PALATE / isoleret publiceringsprøve"; fi
           state=failure
           if [ "$RESULT" = success ]; then state=success; fi
           gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \

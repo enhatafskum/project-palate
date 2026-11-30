@@ -11,8 +11,8 @@ import tempfile
 from pqa_sources import csv_records, audit, compare_csv
 from pqa_validate import validate, HISTORICAL_EXCEPTIONS
 
-FILES = {"Lager": "libfile_8e580f0562d48191b0dddf028f181be8",
-         "Smagninger": "libfile_fb515a057ef081919fac6833afc915ab"}
+FILES = {"Lager": "libfile_d24a376bc3c48191b5bf64fa3f8c141b",
+         "Smagninger": "libfile_ecba3ebb5c7081918519bf65079d9530"}
 SNAPSHOT = "scripts/pqa_snapshot.json"
 
 

@@ -1,9 +1,9 @@
 name: PALATE PQA
 on:
   push:
-    branches: [pqa-validation-test]
+    branches: [main, pqa-validation-test, pqa-daily-sync]
   pull_request:
-    branches: [main]
+    branches: [main, pqa-daily-sync]
 permissions:
   contents: read
 jobs:
@@ -11,14 +11,56 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m unittest discover -s scripts -p 'test_pqa.py' -v
+      - name: Check daily registration against base commit
+        if: startsWith(github.head_ref, 'palate-record/')
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: python scripts/pqa_registration.py --check-base "$BASE"
+      - name: Check direct data-only pushes against their previous version
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          BASE: ${{ github.event.before }}
+        run: |
+          if git diff --quiet "$BASE" HEAD -- . ':!data/lager.csv' ':!data/smagninger.csv' ':!scripts/pqa_snapshot.json'; then
+            python scripts/pqa_registration.py --check-base "$BASE"
+          fi
+      - run: python -m unittest discover -s scripts -p 'test_*.py' -v
       - run: python scripts/pqa_validate.py .
-      - name: Compare all exports with the verified Library snapshot
+      - name: Compare exports with independently verified Library receipts
         run: python scripts/pqa_sources.py
-      - name: Install browser test driver
-        run: python -m pip install playwright==1.56.0
-      - name: Exercise app and dashboard in desktop and mobile Chrome
-        run: python scripts/pqa_browser.py
+      - run: python -m pip install playwright==1.56.0
+      - run: python scripts/pqa_browser.py
+      - name: Exercise isolated registration and publication
+        run: python scripts/pqa_rehearsal.py
+      - name: Verify published files and browser on GitHub Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: python scripts/pqa_public.py
+      - name: Rehearse public verification against the currently published main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/pqa-daily-sync'
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/production-reference" origin/main
+          (cd "$RUNNER_TEMP/production-reference" && python "$GITHUB_WORKSPACE/scripts/pqa_public.py")
+  receipt:
+    needs: validate
+    if: always() && github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/pqa-daily-sync')
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - name: Report production verification on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.validate.result }}
+        run: |
+          context="PALATE / offentlig app"
+          if [ "$GITHUB_REF_NAME" = "pqa-daily-sync" ]; then context="PALATE / prøve af offentlig kontrol"; fi
+          state=failure
+          if [ "$RESULT" = success ]; then state=success; fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+            -f state="$state" -f context="$context" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

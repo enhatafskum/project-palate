@@ -118,6 +118,28 @@ with sync_playwright() as pw:
                 )
                 L(".palate-profile-remove").first.click()
                 expect(L("#radarSelectionStatus")).to_have_text("4 af 5 valgt")
+                L("#nav-overblik").click()
+                L("#openPalateSweetSpots").click()
+                expect(L("#palateSweetSpotsDialog")).to_be_visible()
+                p.keyboard.press("Escape")
+                L("#kpiStock").click()
+                L("#palateOpenSuggest").click()
+                expect(L("#palateOpenResults")).not_to_have_text("")
+                L("#nav-registrer").click()
+                L("#copyRegistration").click()
+                expect(L("#registrationStatus")).to_contain_text("navn")
+                L('[name="Vin"]').fill("Lokal PQA-kladde")
+                for slider in L('input[type=range]').all():
+                    slider.press("ArrowRight")
+                L('[name="Note"]').fill("Kun i browserens testprofil")
+                L("#copyRegistration").click()
+                expect(L("#registrationStatus")).to_contain_text("kopieret",ignore_case=True)
+                p.reload()
+                L("#nav-registrer").click()
+                expect(L('[name="Vin"]')).to_have_value("Lokal PQA-kladde")
+                L("#clearRegistrationDraft").click()
+                expect(L('[name="Vin"]')).to_have_value("")
+                L("#nav-overblik").click()
             paths = [urlsplit(u).path for u in requests]
             assert (
                 "/data/smagninger.csv" in paths

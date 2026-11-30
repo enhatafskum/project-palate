@@ -4,6 +4,7 @@ from threading import Thread
 from urllib.parse import urlsplit
 from shutil import which
 import os
+import re
 import json
 from pathlib import Path
 from pqa_sources import csv_records
@@ -60,7 +61,13 @@ with sync_playwright() as pw:
             L = p.locator
             expect(L("#kpiStock")).to_have_text(str(bottles()))
             expect(L("#kpiTasted")).to_have_text(str(len(tastings)))
-            expect(L("#kpiSweet")).to_have_text(str(len(sweet_ids)))
+            latest = {(r["Vin"], r["Årgang"]): r for r in tastings}
+            sweet_count = (
+                sum("Sweet spot" in row["Status"] for row in latest.values())
+                if "dashboard" in entry
+                else len(sweet_ids)
+            )
+            expect(L("#kpiSweet")).to_have_text(str(sweet_count))
             expect(L("#kpiBoth")).to_have_text(str(len(stocked_tasted)))
             assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
             L('[data-type="Hvid"]').click()
@@ -79,8 +86,28 @@ with sync_playwright() as pw:
                 L("#nav-smagninger").click()
                 assert L(".tasting-row").count() == len(wine_ids)
                 L("#tastingSearch").fill("Rudi Rüttger Neuleininger")
-                assert L(".tasting-row").count() == 1
-                expect(L(".tasting-row")).to_contain_text("2 smagninger")
+                n_events = sum(
+                    r["Vin"]
+                    == "Rudi Rüttger Neuleininger Sonnenberg Spätburgunder Réserve"
+                    and r["Årgang"] == "2022"
+                    for r in tastings
+                )
+                expect(L(".tasting-row").filter(has_text="2022")).to_contain_text(
+                    f"{n_events} smagninger"
+                )
+                L("#tastingSearch").fill("")
+                L("#tastingType").select_option("Hvid")
+                L("#tastingMinScore").select_option("9")
+                L("#tastingSort").select_option("score")
+                scores = [
+                    float(v.split("/")[0].replace(",", "."))
+                    for v in L(".tasting-row strong").all_text_contents()
+                ]
+                assert (
+                    scores
+                    and scores == sorted(scores, reverse=True)
+                    and min(scores) >= 9
+                )
                 L("#nav-lager").click()
                 assert L("#stockBody tr").count() == len(stock)
                 L('[data-stock="Rød"]').click()
@@ -108,6 +135,7 @@ with sync_playwright() as pw:
                 p.keyboard.press("Escape")
                 L("#nav-smagninger").click()
                 L("#radarType").select_option("Hvid")
+                L("#radarSort").select_option("name")
                 for i in range(5):
                     L("#radarListDropdown summary").click()
                     L("#radarChoices button:enabled").first.click()
@@ -116,8 +144,56 @@ with sync_playwright() as pw:
                     L("#radarProfile circle").count() > 20
                     and L("#radarScales").is_visible()
                 )
+                L(".palate-profile-chip").first.click()
+                expect(L(".palate-profile-chip").first).to_have_attribute(
+                    "aria-pressed", "true"
+                )
+                L(".palate-profile-details summary").click()
+                expect(L("#radarExactScores table")).to_be_visible()
                 L(".palate-profile-remove").first.click()
                 expect(L("#radarSelectionStatus")).to_have_text("4 af 5 valgt")
+                L("#nav-overblik").click()
+                L("#openPalateSweetSpots").click()
+                expect(L("#palateSweetSpotsDialog")).to_be_visible()
+                p.keyboard.press("Escape")
+                L("#kpiStock").click()
+                L("#palateOpenOccasion").select_option("elegant")
+                L("#palateOpenType").select_option("Rød")
+                L("#palateOpenSuggest").click()
+                expect(L("#palateOpenResults")).not_to_have_text("")
+                L("#nav-registrer").click()
+                L("#copyRegistration").click()
+                expect(L("#registrationStatus")).to_contain_text("navn")
+                L('[name="Vin"]').fill("Lokal PQA-kladde")
+                for slider in L("input[type=range]").all():
+                    slider.press("ArrowRight")
+                L('[name="Note"]').fill("Kun i browserens testprofil")
+                L("#copyRegistration").click()
+                expect(L("#registrationStatus")).to_contain_text(
+                    "kopieret", ignore_case=True
+                )
+                p.reload()
+                L("#nav-registrer").click()
+                expect(L('[name="Vin"]')).to_have_value("Lokal PQA-kladde")
+                # Simulate a newer build being detected without changing any server file.
+                updated = re.sub(
+                    r'(<meta name="palate-build" content=")[^"]+',
+                    r"\g<1>pqa-next",
+                    Path(entry).read_text(),
+                )
+                p.route(
+                    "**/*_palate_check=*",
+                    lambda route: route.fulfill(content_type="text/html", body=updated),
+                )
+                L("#nav-overblik").click()
+                expect(L("#palateVersionNotice")).to_contain_text(
+                    "igangværende registrering"
+                )
+                p.unroute("**/*_palate_check=*")
+                L("#nav-registrer").click()
+                L("#clearRegistrationDraft").click()
+                expect(L('[name="Vin"]')).to_have_value("")
+                L("#nav-overblik").click()
             paths = [urlsplit(u).path for u in requests]
             assert (
                 "/data/smagninger.csv" in paths

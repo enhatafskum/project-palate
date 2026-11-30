@@ -1,5 +1,13 @@
 {
   "export": "3019bdc31d3f0ec92745e7a60914f6cd5055f821e2335ba5d08f9d4bc9a60392",
-  "Lager": "cbc484bf2f836cf62bd6096ff4c93a4a2a4720e0eb3a1907eaee4df79eb80807",
-  "Smagninger": "6978158bbd3d7f282556597b1c57204482a7d9b1bb664b7771e004628ffda2da"
+  "Lager": {
+    "file_id": "libfile_8e580f0562d48191b0dddf028f181be8",
+    "version": 9,
+    "blob": "3379428d7a598a342a94f0de29c0e6a42d18adc8"
+  },
+  "Smagninger": {
+    "file_id": "libfile_fb515a057ef081919fac6833afc915ab",
+    "version": 25,
+    "blob": "127e804094d2ee964c8401f86950c8a20b3601af"
+  }
 }

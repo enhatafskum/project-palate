@@ -5,6 +5,8 @@ import csv
 import hashlib
 import json
 import re
+import subprocess
+import tempfile
 from itertools import zip_longest
 from pathlib import Path
 
@@ -106,7 +108,17 @@ def audit(root, library=None):
     errors = []
     for name in ["Smagninger", "Lager"]:
         target = root / "data" / f"{name.lower()}.csv"
-        if digest(csv_records(target)) != approved[name]:
+        source = approved[name]
+        if not re.fullmatch(r"[0-9a-f]{40}", source["blob"]):
+            raise ValueError(f"{name}: invalid source blob")
+        # A receipt identifies the independently read-back Library export.
+        # Compare records, including when a checkout uses different line endings.
+        raw = subprocess.check_output(["git", "-C", root, "cat-file", "blob", source["blob"]])
+        with tempfile.TemporaryDirectory() as tmp:
+            original = Path(tmp) / "source.csv"
+            original.write_bytes(raw)
+            same = csv_records(original) == csv_records(target)
+        if not same:
             errors.append(f"{name}: differs from verified snapshot")
         if library:
             errors.extend(compare_csv(library / f"Project_PALATE_{name}.csv", target))

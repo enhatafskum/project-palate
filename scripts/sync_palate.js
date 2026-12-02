@@ -115,7 +115,7 @@ async function syncPalate({repo,helpers,branch}) {
       await verifyTarget(base);return {state:"idle",sha:base};
     }
     const bundle=temp+"/bundle";
-    const prepared=JSON.parse(await run("python3",repo+"/scripts/pqa_registration.py","--library",dir,"--output",bundle));
+    const prepared=JSON.parse((await run("python3",repo+"/scripts/pqa_registration.py","--library",dir,"--output",bundle)).split("\n").at(-1));
     if(prepared.base!==base||!prepared.files.length)throw Error("Inconsistent preparation");
     const message="Synkroniser PALATE "+marker.registrations.join(" ");
     const result=await publish(bundle,base,prepared.files,message,async()=>{

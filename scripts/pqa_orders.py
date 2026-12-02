@@ -7,8 +7,6 @@ import json
 import re
 import shutil
 import tempfile
-from copy import deepcopy
-from datetime import datetime, timezone
 from pathlib import Path
 
 from pqa_registration import FILES, git, stock_path
@@ -80,7 +78,7 @@ def reconcile(root, queue, source, out, preview=False):
     current = {n: (source / f"Project_PALATE_{n}.csv").read_bytes() for n in FILES}
     data = before.copy()
     results = []
-    for i, order in enumerate(pending if preview else pending[:1]):
+    for order in (pending if preview else pending[:1]):
         oid = order["id"]
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", oid):
             raise ValueError("Invalid order ID")

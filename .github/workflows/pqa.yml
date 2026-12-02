@@ -3,7 +3,7 @@ on:
   push:
     branches: [main, pqa-validation-test, pqa-daily-sync, palate-order-test-20261202]
   pull_request:
-    branches: [main, pqa-daily-sync]
+    branches: [main, pqa-daily-sync, palate-order-test-20261202]
 permissions:
   contents: read
 jobs:

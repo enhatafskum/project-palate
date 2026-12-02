@@ -14,18 +14,18 @@ def get(path, **query):
         return json.load(response)
 
 
-def status(head, base, number):
-    pr = get(f"pulls/{number}")
+def status(head, base, number, read=get):
+    pr = read(f"pulls/{number}")
     if (pr["base"]["ref"],pr["base"]["sha"],pr["head"]["sha"]) != (TARGET,base,head):
         raise ValueError("PR head or base changed")
-    runs = get("actions/workflows/pqa.yml/runs", event="pull_request",head_sha=head,per_page=30)
+    runs = read("actions/workflows/pqa.yml/runs", event="pull_request",head_sha=head,per_page=30)
     for run in runs["workflow_runs"]:
         if run["head_branch"] != pr["head"]["ref"]:
             continue
         if not any(p["number"] == number and p["base"]["sha"] == base and p["head"]["sha"] == head
                    for p in run["pull_requests"]):
             continue
-        jobs = get(f"actions/runs/{run['id']}/jobs")["jobs"]
+        jobs = read(f"actions/runs/{run['id']}/jobs")["jobs"]
         matched = [j for j in jobs if j["name"]=="validate"]
         if run["status"] != "completed":
             return "pending"

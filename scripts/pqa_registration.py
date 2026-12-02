@@ -13,8 +13,8 @@ from pqa_sources import csv_records, audit, compare_csv
 from pqa_validate import validate, HISTORICAL_EXCEPTIONS
 
 FILES = {
-    "Lager": "libfile_8e580f0562d48191b0dddf028f181be8",
-    "Smagninger": "libfile_fb515a057ef081919fac6833afc915ab",
+    "Lager": "libfile_1a8bcc600bf8819196e55cf059e5c850",
+    "Smagninger": "libfile_7d40060633408191a19134e30a1eb226",
 }
 SNAPSHOT = "scripts/pqa_snapshot.json"
 

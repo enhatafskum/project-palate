@@ -118,7 +118,7 @@ async function processQueue(context) {
         }
         return {state:"received",id:incoming.id};
       }
-      if(!queue.pending.length)return {state:"empty",completed};
+      if(!queue.pending.length)return {state:completed?"completed":"empty",completed};
       active={queue,qpath,id:queue.pending[0].id};
       await git("fetch","-q","origin","refs/heads/"+branch);
       await git("checkout","-q","--detach","FETCH_HEAD");

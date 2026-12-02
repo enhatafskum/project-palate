@@ -37,9 +37,11 @@ def status(head, base, number, read=get):
 
 if __name__ == "__main__":
     p=argparse.ArgumentParser()
+    p.add_argument("--target", choices=[TARGET, "palate-bc-manuel", "palate-bc-planlagt"], default=TARGET)
     p.add_argument("action",choices=["find","status"]);p.add_argument("ref")
     p.add_argument("base",nargs="?");p.add_argument("number",nargs="?",type=int)
     args=p.parse_args()
+    TARGET=args.target
     if args.action=="find":
         prs=get("pulls",state="open",head="enhatafskum:"+args.ref,base=TARGET)
         print(prs[0]["number"] if prs else 0)

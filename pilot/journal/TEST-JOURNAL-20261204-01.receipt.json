@@ -1,0 +1,16 @@
+{
+  "registration_id": "TEST-JOURNAL-20261204-01",
+  "source_sha256": "823d0da16cae8a5e30ed1cab9e8ffb4bcf3f302effab4b201975df10fb1f1768",
+  "sources": {
+    "lager.csv": {
+      "file_id": "libfile_924955fe7bd88191b960f47b3eed6df2",
+      "version": 1,
+      "blob": "19ed571dbc518133af01780cf08dbe732f248751"
+    },
+    "smagninger.csv": {
+      "file_id": "libfile_b97eff4bf6948191a1cca13db4c7f21a",
+      "version": 1,
+      "blob": "28c997cb672c00a0305e6b4102665caef7256575"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+name: Journal pilot PQA
+on:
+  push:
+    branches: [palate-journal-candidate-20261204]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m unittest discover -s scripts -p 'test_pqa.py' -v
+      - run: python scripts/pqa_validate.py pilot/journal

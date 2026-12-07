@@ -14,7 +14,7 @@ async function journalSync({repo,helpers}) {
   const owner = await run("python3","-c","import uuid; print(uuid.uuid4())");
   const worker = ["python3", repo+"/scripts/journal.py"];
   const plan = JSON.parse(await run(...worker,"prepare",helpers,owner));
-  if (plan.state === "idle") return plan;
+  if (plan.state === "idle" || plan.state === "blocked") return plan;
   if (plan.state !== "prepared") throw Error("Unexpected journal state");
   const source = await run("cat",repo+"/scripts/sync_palate.js");
   const publish = new Function("tools",source+";return syncPalate")(tools);

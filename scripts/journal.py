@@ -11,7 +11,7 @@ import sys
 import tempfile
 import time
 from datetime import datetime
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -60,8 +60,14 @@ def encode(fields,rows,original):
     w.writerows(rows)
     return buf.getvalue().encode('utf-8-sig' if original.startswith(b'\xef\xbb\xbf') else 'utf-8')
 
+def journal_year(value):
+    if value is None:
+        return ''
+    check(type(value) in (int, float, str), 'Invalid vintage')
+    return vintage(str(value))
+
 def project(data, order, day):
-    kind=order['type']; wine=order['wine']; key=(wine['name'],vintage(str(wine['vintage'])))
+    kind=order['type']; wine=order['wine']; key=(wine['name'],journal_year(wine['vintage']))
     check(set(wine)=={'name','vintage'} and key[0].strip(),'Wine identity')
     check(set(order)<=set('schema_version registration_id environment approved approved_at type wine stock tasting'.split()),'Unknown journal field')
     check(type(order['schema_version']) is int and order['schema_version']==1 and order['environment']=='production' and order['approved'] is True,'Invalid production approval')
@@ -80,8 +86,13 @@ def project(data, order, day):
             if after: match[0]['Antal']=str(after)
             else: rows.remove(match[0])
         else:
-            row=s['new_row']
-            check(set(row)==set(fields) and (row['Vin'],vintage(str(row['Årgang'])))==key and int(row['Antal'])==after and after>0,'Invalid new stock row')
+            check(isinstance(s['new_row'],dict),'Expected new stock row object')
+            row=s['new_row'].copy()
+            if 'index' in row and 'index' not in fields:
+                index=row.pop('index')
+                check(type(index) is int and index>=0,'Invalid export index')
+            row['Årgang']=journal_year(row['Årgang'])
+            check(set(row)==set(fields) and (row['Vin'],vintage(str(row['Årgang'])))==key and str(row['Antal'])==str(after) and after>0,'Invalid new stock row')
             rows.append(row)
         data['Lager']=encode(fields,rows,data['Lager'])
         result.update(before=before,after=after)
@@ -99,6 +110,43 @@ def project(data, order, day):
         data['Smagninger']=encode(fields,rows,data['Smagninger'])
         result['tasting_id']=number
     return result
+
+def select_orders(before, documents, day, verify):
+    """Project each order atomically. Only independent changes may pass a conflict."""
+    data=before.copy()
+    deferred={}
+    blocked_names=set()
+    queue=[]
+    for filename,raw in documents.items():
+        name=None
+        try:
+            order=json.loads(raw)
+            name=order['wine']['name'].strip().casefold()
+            check(name,'Missing wine name')
+            stamp=datetime.fromisoformat(order['approved_at'])
+            check(stamp.utcoffset() is not None,'Missing timezone')
+            queue.append((stamp,filename,order))
+        except (ValueError, KeyError, TypeError, AttributeError) as exc:
+            deferred[filename]=str(exc)
+            blocked_names.add(name or None)
+    accepted=[]
+    for stamp,filename,order in sorted(queue):
+        name=order['wine']['name'].strip().casefold()
+        if None in blocked_names or name in blocked_names:
+            deferred[filename]='Unresolved predecessor'
+            continue
+        candidate=data.copy()
+        try:
+            check(filename==order['registration_id']+'.json','ID differs from filename')
+            result=project(candidate,order,day)
+            verify(candidate)
+        except (ValueError, KeyError, TypeError, AttributeError, InvalidOperation) as exc:
+            deferred[filename]=str(exc)
+            blocked_names.add(name)
+            continue
+        data=candidate
+        accepted.append((stamp,filename,order,result))
+    return data,accepted,deferred
 
 class Library:
     def __init__(self,helpers,work):
@@ -182,20 +230,33 @@ def run(lib,mode,owner,sync):
             check(mode=='prepare','Missing batch')
             batch=dict(base=head,day=datetime.now(STAMP).date().isoformat(),orders={n:{'id':inbox[n]['library_file_id']} for n in pending})
         inputs=lib.read(INBOX,[e['id'] for e in batch['orders'].values()])
-        ordered=[]
-        for n,e in batch['orders'].items():
-            f=inputs[e['id']];raw=f.read_bytes();o=json.loads(raw)
-            check(inbox[n]['library_file_id']==e['id'] and meta(f)['version']==0 and n==o['registration_id']+'.json' and e.get('hash',sha(raw))==sha(raw),'Input order changed')
-            e['hash']=sha(raw);ordered.append((datetime.fromisoformat(o['approved_at']),n,o))
         before={n:git(ROOT,'show',batch['base']+':'+stock_path(n)) for n in FILES}
-        after=before.copy()
-        for _,n,o in sorted(ordered):
-            batch['orders'][n]['result']=project(after,o,batch['day'])
         stage=lib.work/'check';(stage/'data').mkdir(parents=True)
         shutil.copyfile(ROOT/'sweetspot.json',stage/'sweetspot.json')
-        for n,raw in after.items():(stage/stock_path(n)).write_bytes(raw)
-        errors,warnings=validate(stage)
-        check(not errors and not(set(warnings)-set(HISTORICAL_EXCEPTIONS)),str(errors+warnings))
+        def verify(data):
+            for key,raw in data.items():
+                (stage/stock_path(key)).write_bytes(raw)
+            errors,warnings=validate(stage)
+            check(not errors and not(set(warnings)-set(HISTORICAL_EXCEPTIONS)),str(errors+warnings))
+        verify(before)
+        documents={}
+        for n,e in batch['orders'].items():
+            f=inputs[e['id']];raw=f.read_bytes()
+            check(inbox[n]['library_file_id']==e['id'] and meta(f)['version']==0 and e.get('hash',sha(raw))==sha(raw),'Input order changed')
+            e['hash']=sha(raw)
+            documents[n]=raw
+        after,ordered,deferred=select_orders(before,documents,batch['day'],verify)
+        if not new:
+            check(not deferred,'Saved batch no longer validates')
+        if not ordered:
+            state.update(owner=None,expires=0)
+            save()
+            return {'state':'blocked','deferred':deferred}
+        for _,n,_,result in ordered:
+            batch['orders'][n]['result']=result
+        if new:
+            batch['orders']={n:batch['orders'][n] for _,n,_,_ in ordered}
+            batch['deferred']=deferred
         snapshot=json.loads(git(ROOT,'show',batch['base']+':scripts/pqa_snapshot.json'))
         files=lib.read(HOME_DIR,[*FILES.values(),MARKER]);marker=files[MARKER]
         if new:
@@ -204,8 +265,8 @@ def run(lib,mode,owner,sync):
             batch['marker_before']=sha(marker.read_bytes());batch['outputs']={n:blob(b) for n,b in after.items()}
             state['batch']=batch;save()
         check(batch['outputs']=={n:blob(b) for n,b in after.items()},'Saved plan mismatch')
-        ids=[o['registration_id'] for _,_,o in sorted(ordered)]
-        touched={'Lager' for _,_,o in ordered if 'stock' in o} | {'Smagninger' for _,_,o in ordered if 'tasting' in o}
+        ids=[o['registration_id'] for _,_,o,_ in ordered]
+        touched={'Lager' for _,_,o,_ in ordered if 'stock' in o} | {'Smagninger' for _,_,o,_ in ordered if 'tasting' in o}
         sources={n:dict(file_id=i,version=snapshot[n]['version']+int(n in touched),blob=blob(after[n])) for n,i in FILES.items()}
         final=dict(state='verified',registrations=ids,sources=sources)
         for n,i in FILES.items():
@@ -227,7 +288,7 @@ def run(lib,mode,owner,sync):
         snap=json.loads(git(ROOT,'show',published+':scripts/pqa_snapshot.json'))
         check(all(snap[n]==sources[n] and git(ROOT,'show',published+':'+stock_path(n))==files[i].read_bytes()==after[n] for n,i in FILES.items()),'Published data mismatch')
         pr,run_id=green_run(published,batch['base'])
-        for _,n,o in sorted(ordered):
+        for _,n,o,_ in ordered:
             e=batch['orders'][n]
             receipt=dict(status='synkroniseret',registration_id=o['registration_id'],approved_at=o['approved_at'],source_sha256=e['hash'],source_id=e['id'],result=e['result'],sources=sources,commit=published,data_pr=pr,pqa_run=run_id)
             if n in done:
@@ -235,7 +296,7 @@ def run(lib,mode,owner,sync):
             else:
                 fence();lib.write(DONE,n,payload(receipt))
         state['batch']=None
-        return {'state':'verified','registrations':ids,'sha':published,'pr':pr,'pqa_run':run_id}
+        return {'state':'verified','registrations':ids,'sha':published,'pr':pr,'pqa_run':run_id,'deferred':batch.get('deferred',{})}
     finally:
         if mode=='finish' or sys.exc_info()[0] is not None:
             state.update(owner=None,expires=0);save()

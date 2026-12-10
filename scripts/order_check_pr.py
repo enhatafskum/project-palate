@@ -14,25 +14,47 @@ def get(path, **query):
         return json.load(response)
 
 
+def validated_run(pr, head, base, read=get):
+    """Match the PR independently of optional workflow associations."""
+    if (pr["base"]["ref"], pr["base"]["sha"], pr["head"]["sha"]) != (TARGET, base, head):
+        raise ValueError("PR head or base changed")
+    runs = read("actions/workflows/pqa.yml/runs", event="pull_request", head_sha=head, per_page=100)
+    for run in runs["workflow_runs"]:
+        if (run["event"], run["head_sha"], run["head_branch"], run["path"]) != (
+            "pull_request", head, pr["head"]["ref"], ".github/workflows/pqa.yml"
+        ):
+            continue
+        links = run.get("pull_requests")
+        if links and not any(p["number"] == pr["number"] and p["base"]["sha"] == base
+                             and p["head"]["sha"] == head for p in links):
+            raise ValueError("Conflicting workflow PR")
+        if run["status"] != "completed":
+            return None
+        jobs = read(f"actions/runs/{run['id']}/jobs")["jobs"]
+        checks = [j for j in jobs if j["name"] == "validate"]
+        if run["conclusion"] != "success" or len(checks) != 1 or (
+            checks[0]["run_id"], checks[0]["head_sha"], checks[0]["conclusion"]
+        ) != (run["id"], head, "success"):
+            raise ValueError("PQA failed or validate evidence missing")
+        return run["id"]
+    return None
+
+
 def status(head, base, number, read=get):
     pr = read(f"pulls/{number}")
-    if (pr["base"]["ref"],pr["base"]["sha"],pr["head"]["sha"]) != (TARGET,base,head):
-        raise ValueError("PR head or base changed")
-    runs = read("actions/workflows/pqa.yml/runs", event="pull_request",head_sha=head,per_page=30)
-    for run in runs["workflow_runs"]:
-        if run["head_branch"] != pr["head"]["ref"]:
-            continue
-        if not any(p["number"] == number and p["base"]["sha"] == base and p["head"]["sha"] == head
-                   for p in run["pull_requests"]):
-            continue
-        jobs = read(f"actions/runs/{run['id']}/jobs")["jobs"]
-        matched = [j for j in jobs if j["name"]=="validate"]
-        if run["status"] != "completed":
-            return "pending"
-        if run["conclusion"] != "success" or not matched or matched[0]["conclusion"] != "success":
-            raise ValueError(f"PQA failed: {run['html_url']}")
-        return "success"
-    return "pending"
+    return "success" if validated_run(pr, head, base, read) else "pending"
+
+
+def green_run(head, base, read=get):
+    matches = [p for p in read(f"commits/{head}/pulls")
+               if p["merged_at"] and p["head"]["sha"] == head and
+               p["base"]["sha"] == base and p["base"]["ref"] == TARGET]
+    if len(matches) != 1:
+        raise ValueError("Expected one merged data PR")
+    run_id = validated_run(matches[0], head, base, read)
+    if not run_id:
+        raise ValueError("PR validation pending")
+    return matches[0]["number"], run_id
 
 
 if __name__ == "__main__":

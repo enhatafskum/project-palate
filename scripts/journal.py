@@ -15,7 +15,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from order_check_pr import get
+from order_check_pr import green_run
 from pqa_registration import FILES, git, stock_path
 from pqa_sources import vintage
 from pqa_validate import validate, HISTORICAL_EXCEPTIONS
@@ -287,6 +287,7 @@ def run(lib,mode,owner,sync):
         check(sync['state'] in ('verified','idle') and json.loads(marker.read_bytes())==final and git(ROOT,'rev-parse','FETCH_HEAD').decode().strip()==published,'Unverified publication')
         snap=json.loads(git(ROOT,'show',published+':scripts/pqa_snapshot.json'))
         check(all(snap[n]==sources[n] and git(ROOT,'show',published+':'+stock_path(n))==files[i].read_bytes()==after[n] for n,i in FILES.items()),'Published data mismatch')
+        published=publication_commit(ROOT,batch['base'],published)
         pr,run_id=green_run(published,batch['base'])
         for _,n,o,_ in ordered:
             e=batch['orders'][n]
@@ -301,15 +302,15 @@ def run(lib,mode,owner,sync):
         if mode=='finish' or sys.exc_info()[0] is not None:
             state.update(owner=None,expires=0);save()
 
-def green_run(head,base):
-    for r in get('actions/workflows/pqa.yml/runs',event='pull_request',head_sha=head,per_page=100)['workflow_runs']:
-        if r['event']=='pull_request' and r['head_sha']==head and r['conclusion']=='success':
-            for p in r['pull_requests']:
-                if p['base']['ref']=='main' and p['base']['sha']==base and p['head']['sha']==head:
-                    jobs=get(f"actions/runs/{r['id']}/jobs")['jobs']
-                    if any(j['name']=='validate' and j['conclusion']=='success' for j in jobs):
-                        return p['number'],r['id']
-    raise ValueError('No matching successful PR validation')
+def publication_commit(root, base, head):
+    # A later code release can precede a receipt retry. Bind the receipt to
+    # the original data commit and reject any intervening data changes.
+    chain = git(root, 'rev-list', '--first-parent', '--reverse', base+'..'+head).decode().splitlines()
+    check(chain and git(root, 'show', '-s', '--format=%P', chain[0]).decode().strip() == base,
+          'Unexpected publication ancestry')
+    paths = [stock_path(k) for k in FILES] + ['scripts/pqa_snapshot.json']
+    check(not git(root, 'rev-list', chain[0]+'..'+head, '--', *paths), 'Later data changes')
+    return chain[0]
 
 if __name__=='__main__':
     mode,helpers,owner,*result=sys.argv[1:];check(mode in ('prepare','finish'),'Unknown mode')

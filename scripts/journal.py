@@ -148,6 +148,55 @@ def select_orders(before, documents, day, verify):
         accepted.append((stamp,filename,order,result))
     return data,accepted,deferred
 
+class MissingSource(ValueError):
+    """The requested file was absent from a complete listing, not a transfer error."""
+
+
+class ReceiptPending(ValueError):
+    """Receipt creation may have happened. Never create it again automatically."""
+
+
+RECEIPT_DELAYS = (0, 2, 5, 10, 20)
+
+
+def verify_receipt(lib, name, raw, expected_id=None, delays=RECEIPT_DELAYS):
+    """Wait only for visibility; do not retry failed/warned transfers or conflicts."""
+    for delay in delays:
+        if delay:
+            time.sleep(delay)
+        item = lib.index(DONE).get(name)
+        if item is None:
+            continue
+        ident = item['library_file_id']
+        check(expected_id is None or ident == expected_id, 'Receipt identity conflict')
+        check(item['version_id'] in (None, 0, '0'), 'Receipt version conflict')
+        try:
+            fresh = lib.read(DONE, [ident])[ident]
+        except MissingSource:
+            # Complete listing omitted the file again; no transfer was attempted.
+            continue
+        check(meta(fresh)['file_id'] == ident and meta(fresh)['version'] == 0,
+              'Receipt identity/version conflict')
+        check(fresh.read_bytes() == raw, 'Final receipt conflict')
+        return fresh
+    raise ReceiptPending('Receipt readback pending: '+name)
+
+
+def finish_receipt(lib, name, raw, attempts, save, fence):
+    """Record intent durably before any create; resume by readback only."""
+    if name in attempts:
+        check(attempts[name] == sha(raw), 'Pending receipt payload changed')
+        return verify_receipt(lib, name, raw)
+    # A receipt can become visible between the initial listing and this point.
+    if name in lib.index(DONE):
+        return verify_receipt(lib, name, raw)
+    fence()
+    attempts[name] = sha(raw)
+    save()
+    fence()
+    return lib.write(DONE, name, raw)
+
+
 class Library:
     def __init__(self,helpers,work):
         self.helpers,self.work=helpers,work
@@ -190,7 +239,8 @@ class Library:
                     f=d/x['path'].lstrip('/'); ident=meta(f)['file_id']
                     check(ident==x['library_file_id'] and ident not in files,'Unexpected Library identity')
                     files[ident]=f
-        check(set(files)==set(ids),'Missing source')
+        if set(files)!=set(ids):
+            raise MissingSource('Missing source')
         return files
 
     def write(self,folder,name,raw,old=None):
@@ -205,6 +255,8 @@ class Library:
         check(res['status']=='succeeded',str(res.get('message',res['status'])))
         i=res['library_file_id']
         check(old is None or i==req['library_file_id'],'Changed identity')
+        if old is None:
+            return verify_receipt(self, name, raw, expected_id=i)
         fresh=self.read(folder,[i])[i];check(fresh.read_bytes()==raw,'Readback mismatch')
         return fresh
 
@@ -295,7 +347,7 @@ def run(lib,mode,owner,sync):
             if n in done:
                 i=done[n]['library_file_id'];check(json.loads(lib.read(DONE,[i])[i].read_bytes())==receipt,'Final receipt conflict')
             else:
-                fence();lib.write(DONE,n,payload(receipt))
+                finish_receipt(lib,n,payload(receipt),batch.setdefault('receipt_attempts',{}),save,fence)
         state['batch']=None
         return {'state':'verified','registrations':ids,'sha':published,'pr':pr,'pqa_run':run_id,'deferred':batch.get('deferred',{})}
     finally:

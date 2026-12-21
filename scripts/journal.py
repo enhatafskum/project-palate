@@ -66,11 +66,11 @@ def journal_year(value):
     check(type(value) in (int, float, str), 'Invalid vintage')
     return vintage(str(value))
 
-def project(data, order, day):
+def project(data, order, day, *, environment='production'):
     kind=order['type']; wine=order['wine']; key=(wine['name'],journal_year(wine['vintage']))
     check(set(wine)=={'name','vintage'} and key[0].strip(),'Wine identity')
     check(set(order)<=set('schema_version registration_id environment approved approved_at type wine stock tasting'.split()),'Unknown journal field')
-    check(type(order['schema_version']) is int and order['schema_version']==1 and order['environment']=='production' and order['approved'] is True,'Invalid production approval')
+    check(type(order['schema_version']) is int and order['schema_version']==1 and order['environment']==environment and order['approved'] is True,'Invalid production approval')
     check(re.fullmatch(r'[A-Za-z0-9_-]{1,80}',order['registration_id']) and datetime.fromisoformat(order['approved_at']).utcoffset() is not None,'Invalid ID/time')
     check(kind in ('purchase','stock_correction','tasting','tasting_and_stock') and ('stock' in order)==(kind!='tasting') and ('tasting' in order)==kind.startswith('tasting'),'Operation/payload mismatch')
     result={'wine':wine}

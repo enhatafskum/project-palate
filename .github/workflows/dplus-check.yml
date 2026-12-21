@@ -1,0 +1,27 @@
+name: D+ isolated release check
+on:
+  pull_request:
+    branches: [dplus-review-20261221]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify registration against the trusted parent
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/reference" "$BASE"
+          python "$RUNNER_TEMP/reference/scripts/dplus.py" "$BASE" "$HEAD_SHA"
+      - run: python -m unittest discover -s scripts -p 'test_pqa.py'
+      - run: python scripts/pqa_validate.py .
+      - run: python -m pip install playwright==1.56.0
+      - run: python scripts/pqa_browser.py

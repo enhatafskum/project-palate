@@ -1,0 +1,46 @@
+{
+  "base": "f6e3d104cdbb04ec1a49c65d6c8b1596af5e6111",
+  "order": {
+    "schema_version": 1,
+    "environment": "test",
+    "registration_id": "TEST-DPLUS-20261221-X",
+    "approved": true,
+    "approved_at": "2026-12-21T20:00:00+01:00",
+    "type": "tasting_and_stock",
+    "wine": {
+      "name": "Tony Bish Heartwood Chardonnay",
+      "vintage": 2024
+    },
+    "stock": {
+      "before": 3,
+      "after": 2,
+      "delta": -1
+    },
+    "tasting": {
+      "Drikkeglæde": 8,
+      "Helhed": 8,
+      "Balance": 8,
+      "Stilmatch": 8,
+      "Genkøb": 8,
+      "Anbefaling": 8,
+      "Type": "Hvid",
+      "Spor": "Fylde & fad",
+      "Stilakse": 5,
+      "Fylde": 5,
+      "Sødme": 5,
+      "Situation": "Test",
+      "Note": "Fiktiv D+ generalprøve",
+      "Glas": "White",
+      "Temperatur": "10 °C"
+    }
+  },
+  "result": {
+    "wine": {
+      "name": "Tony Bish Heartwood Chardonnay",
+      "vintage": 2024
+    },
+    "before": 3,
+    "after": 2,
+    "tasting_id": 40
+  }
+}

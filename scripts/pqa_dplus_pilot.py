@@ -1,13 +1,16 @@
 """Isolated D+ pilot: verify direct GitHub data against the pinned baseline."""
 import csv, json, subprocess
 from pathlib import Path
-from pqa_sources import csv_records
+from pqa_sources import csv_records, vintage
 from pqa_validate import validate, HISTORICAL_EXCEPTIONS
 ROOT=Path(__file__).resolve().parents[1]
 BASE="23e2f37b643271176c7e84b833cb76902180120a"
 def old(path):
     raw=subprocess.check_output(["git","show",f"{BASE}:{path}"]).decode("utf-8-sig")
-    return list(csv.DictReader(raw.splitlines(keepends=True),strict=True))
+    rows=list(csv.DictReader(raw.splitlines(keepends=True),strict=True))
+    for row in rows:
+        if "Årgang" in row: row["Årgang"]=vintage(row["Årgang"])
+    return rows
 def current(path):
     return csv_records(ROOT/path)[1]
 def check(ok,msg):
@@ -15,6 +18,8 @@ def check(ok,msg):
 a=old("data/smagninger.csv")
 b=current("data/smagninger.csv")
 check(b[:len(a)]==a,"Historical tastings changed")
+original=subprocess.check_output(["git","show",f"{BASE}:data/smagninger.csv"])
+check((ROOT/"data/smagninger.csv").read_bytes().startswith(original),"Historical tasting bytes changed")
 check(len(b)==len(a)+2,"Unexpected tasting count")
 check([r["Smagning_ID"] for r in b[-2:]]==["40","41"],"Unexpected IDs")
 check(b[-2]["Vin"]=="FIKTIV DPLUS TESTVIN 002" and b[-1]["Vin"]=="Tony Bish Heartwood Chardonnay","Unexpected test wines")

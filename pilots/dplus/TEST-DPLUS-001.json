@@ -1,0 +1,8 @@
+{
+  "id": "TEST-DPLUS-001",
+  "test_only": true,
+  "type": "stock_add",
+  "wine": "FIKTIV TESTVIN",
+  "vintage": 2024,
+  "quantity": 2
+}

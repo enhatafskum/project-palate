@@ -1,0 +1,9 @@
+{
+  "test_only": true,
+  "registration_id": "TEST-DPLUS-003",
+  "tasting_id": 41,
+  "stock_before": 3,
+  "stock_after": 2,
+  "delta": -1,
+  "parent": "0f06d718f6e056fa638703078b969bbd094becf3"
+}

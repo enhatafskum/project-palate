@@ -2,12 +2,12 @@
   "export": "3019bdc31d3f0ec92745e7a60914f6cd5055f821e2335ba5d08f9d4bc9a60392",
   "Lager": {
     "file_id": "libfile_8e580f0562d48191b0dddf028f181be8",
-    "version": 17,
-    "blob": "08cd874833d055cef920fd20c238b11d7fc4c204"
+    "version": 18,
+    "blob": "097557538447aa40e217542d1f7db67e55d9eb10"
   },
   "Smagninger": {
     "file_id": "libfile_fb515a057ef081919fac6833afc915ab",
-    "version": 27,
-    "blob": "8bb491eb04b2db4e086823898030f738f73b48e3"
+    "version": 28,
+    "blob": "66bb0a4332b869c9165506712bfac421e518573a"
   }
 }

@@ -103,10 +103,10 @@ def digest(value):
     ).hexdigest()
 
 
-def audit(root, library=None):
+def audit(root, library=None, candidates_only=False):
     approved = json.loads((root / "scripts/pqa_snapshot.json").read_text())
     errors = []
-    for name in ["Smagninger", "Lager"]:
+    for name in ([] if candidates_only else ["Smagninger", "Lager"]):
         target = root / "data" / f"{name.lower()}.csv"
         source = approved[name]
         if not re.fullmatch(r"[0-9a-f]{40}", source["blob"]):
@@ -151,8 +151,9 @@ def audit(root, library=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--library", type=Path)
+    parser.add_argument("--candidates", action="store_true")
     args = parser.parse_args()
-    errors = audit(Path(__file__).resolve().parents[1], args.library)
+    errors = audit(Path(__file__).resolve().parents[1], args.library, args.candidates)
     for error in errors:
         print("ERROR:", error)
     print(

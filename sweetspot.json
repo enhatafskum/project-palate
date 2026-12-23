@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "source": "Project_PALATE_Sweetspot.md",
-  "sourceSnapshotDate": "2026-11-29",
-  "updatePolicy": "Manual export after explicit approval in PALATE conversation; never auto-edit master",
+  "source": "sweetspot.json",
+  "sourceSnapshotDate": "2026-12-23",
+  "updatePolicy": "GitHub main. Ændringer kræver udtrykkelig godkendelse.",
   "red": [
     {
       "rank": 1,
@@ -62,41 +62,48 @@
     },
     {
       "rank": 9,
+      "name": "Domaine Alary – Cairanne L’Estévenas",
+      "price": "175 kr./2 (2024, observeret 10.12.2026), udvidet",
+      "rationale": "Dybde & balance mod Balanceret kraft; konsistent kritikerhistorik, Syrah/Grenache, kompleksitet og begrænset fadpræg; risiko for alkoholvarme og fylde. Referencevin; købsmål ≤180 kr., særligt attraktiv ≤150 kr.",
+      "why": "Dybde & balance mod Balanceret kraft; konsistent kritikerhistorik, Syrah/Grenache, kompleksitet og begrænset fadpræg; risiko for alkoholvarme og fylde. Referencevin; købsmål ≤180 kr., særligt attraktiv ≤150 kr."
+    },
+    {
+      "rank": 10,
       "name": "Domaine Saint-Damien – Gigondas Les Souteyrades",
       "price": "199 kr./6 (2022), udvidet",
       "why": "Stilmatch: Les Souteyrades repræsenterer dit andet rødvinsspor: dybde og balanceret kraft.\nPotentiale: Gigondas kan være et godt valg til kraftigere mad og gæster, der ønsker mere intensitet.\nForbehold: Tanniner og koncentration kan blive mere dominerende, end du personligt foretrækker.",
       "rationale": "Balanceret kraft; relevant andet spor, men tanninrisiko"
     },
     {
-      "rank": 10,
+      "rank": 11,
       "name": "Jean-Paul & Charly Thévenet – Morgon Vieilles Vignes",
       "price": "Ca. 40 USD tidligere nævnt, særlig/uafklaret",
       "why": "Stilmatch: Thévenets gamle stokke i Morgon er interessante for en kombination af levende frugt og kompleksitet.\nPotentiale: Den er et relevant pejlemærke for, hvor langt Beaujolais kan gå i dybde uden at miste elegance.\nForbehold: Dansk pris og adgang er uafklaret; værdi for pengene er derfor endnu ikke dokumenteret.",
       "rationale": "Beaujolais med elegance og dybde; dansk pris kan overstige rammen"
     },
     {
-      "rank": 11,
+      "rank": 12,
       "name": "Domaine de Bellene – Maison Dieu Pinot Noir",
       "price": "159 kr./6 (2023), udvidet",
       "why": "Stilmatch: Maison Dieu er endnu et forsøg på at finde Bourgogne-finesse til en overkommelig pris.\nPotentiale: Stilen kan passe til din præference for saftighed og en rødvin, der ikke føles tung.\nForbehold: Der er mindre sikker dokumentation for, at netop denne cuvée overgår de højere rangerede alternativer.",
       "rationale": "Bourgogne med mulig god finesse"
     },
     {
-      "rank": 12,
+      "rank": 13,
       "name": "Frédéric Esmonin – Les Genévrières Pinot Noir",
       "price": "149 kr./6 (2024), primær",
       "why": "Stilmatch: Les Genévrières er interessant som et relativt prisvenligt Pinot Noir-forsøg.\nPotentiale: Hvis frugten er frisk og strukturen blød, kan den blive en god hverdagsvin i dit elegante spor.\nForbehold: Den konkrete årgang skal vurderes for balance, kompleksitet og eventuelt fadpræg.",
       "rationale": "Prisvenligt elegant Bourgogne-spor"
     },
     {
-      "rank": 13,
+      "rank": 14,
       "name": "Finca Sandoval – Finca Sandoval",
       "price": "255 kr./3 (2024), særlig",
       "why": "Stilmatch: Finca Sandovals mere ambitiøse vin kan give dybere og mere sammensat Syrah/Bobal-karakter.\nPotentiale: Den er relevant til de situationer, hvor du ønsker mere intensitet, men stadig efterspørger balance.\nForbehold: Større fylde og struktur øger risikoen for, at den føles mindre elegant end dine lette favoritter.",
       "rationale": "Mere ambitiøs Syrah/Bobal; stærkere struktur og mulig fylde"
     },
     {
-      "rank": 14,
+      "rank": 15,
       "name": "Paul Jaboulet Aîné – Crozes-Hermitage Domaine de Thalabert",
       "price": "260 kr. (2017), særlig",
       "why": "Stilmatch: Thalabert giver mulighed for at udforske moden Syrah fra Nordrhône med dybde og udviklede aromaer.\nPotentiale: Det kan være en interessant kontrast til dine mere frugtdrevne Pinot- og Gamay-favoritter.\nForbehold: Referenceårgangen er ældre; opbevaring og flaskestand er afgørende, og pris kan ikke overføres til andre årgange.",

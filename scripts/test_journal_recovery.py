@@ -105,7 +105,10 @@ def rehearse(raw):
         base=j.git(repo,'rev-parse','HEAD').decode().strip()
         snap=json.loads((repo/'scripts/pqa_snapshot.json').read_bytes())
         for k,i in j.FILES.items():
+            snap[k]['blob']=j.blob((repo/j.stock_path(k)).read_bytes())
             lib.put(j.HOME_DIR,'Project_PALATE_'+k+'.csv',i,snap[k]['version'],(repo/j.stock_path(k)).read_bytes())
+        (repo/'scripts/pqa_snapshot.json').write_bytes(j.payload(snap))
+        j.git(repo,'-c','user.name=Test','-c','user.email=test@localhost','commit','-qam','Synthetic baseline','--allow-empty')
         lib.put(j.HOME_DIR,'bogfoert.json',j.MARKER,2,j.payload(dict(sources={k:snap[k] for k in j.FILES})))
         lib.put(j.JOURNAL,'behandling.json',j.CONTROL,0,j.payload(dict(owner=None,expires=0,batch=None)))
         lib.put(j.INBOX,name,'original',0,raw)

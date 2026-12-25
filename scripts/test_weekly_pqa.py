@@ -1,61 +1,65 @@
-import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+
+import dplus
 import pqa_weekly as p
 
 
 class OfflinePQA(unittest.TestCase):
     def setUp(self):
-        self.tmp=tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        self.lib=Path(self.tmp.name)
-        self.root=Path(__file__).resolve().parents[1]
-        snapshot=json.loads((self.root/"scripts/pqa_snapshot.json").read_text())
-        self.versions={}
-        self.paths={}
-        for name in ("Smagninger","Lager"):
-            source=self.root/"data"/(name.lower()+".csv")
-            target=self.lib/p.NAMES[name]
-            target.write_bytes(source.read_bytes())
-            self.paths[name]=target
-            self.versions[name]={"id":snapshot[name]["file_id"],"version":str(snapshot[name]["version"])}
-        for name,s in (("Master","**Version:** 2.15"),("Status","**Master:** file version 2.13")):
-            target=self.lib/p.NAMES[name]
-            target.write_text(s,encoding="utf-8")
-            self.paths[name]=target
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name) / 'copy'
+        subprocess.run(['git', 'clone', '-q', str(dplus.ROOT), str(self.root)], check=True)
+        self.enterContext(patch.object(dplus, 'ROOT', self.root))
+        self.base = self.head()
+
+    def head(self):
+        return p.git(self.root, 'rev-parse', 'HEAD').decode().strip()
+
+    def commit(self):
+        p.git(self.root, 'add', '.')
+        p.git(self.root, '-c', 'user.name=Test', '-c', 'user.email=test@localhost',
+              'commit', '-qm', 'Isolated change')
 
     def audit(self):
-        return p.evaluate(self.root,self.paths,self.versions,{},True)["checks"]
+        return p.evaluate(self.base, self.head())
 
-    def test_equal_csv_and_score_tests_pass(self):
-        r=self.audit()
-        for i in ("01","02","03","04","06"):
-            self.assertEqual(r["PQA-"+i]["status"],"verificeret")
+    def test_pinned_sources_and_rules(self):
+        for check in self.audit().values():
+            self.assertTrue(check['ok'], check)
 
     def test_missing_source_preserves_independent_checks(self):
-        self.paths.pop("Smagninger")
-        r=self.audit()
-        self.assertEqual(r["PQA-01"]["status"],"ikke verificeret")
-        self.assertEqual(r["PQA-06"]["status"],"verificeret")
-        self.assertEqual(r["PQA-10"]["status"],"ikke verificeret")
+        (self.root/'data/smagninger.csv').unlink()
+        r = self.audit()
+        self.assertFalse(r['smagninger']['ok'])
+        self.assertFalse(r['rules']['ok'])
+        self.assertTrue(r['lager']['ok'])
+        self.assertTrue(r['lists']['ok'])
 
-    def test_source_version_mismatch_is_not_green(self):
-        self.versions["Lager"]["version"]="99999"
-        r=self.audit()
-        self.assertEqual(r["PQA-06"]["status"],"afvigelse")
+    def test_modified_checkout(self):
+        path = self.root/'data/lager.csv'
+        path.write_bytes(path.read_bytes() + b'\n')
+        self.assertFalse(self.audit()['lager']['ok'])
 
-    def test_historical_and_master_checks_not_falsely_green(self):
-        r=self.audit()
-        for i in ("05","07","13"):
-            self.assertEqual(r["PQA-"+i]["status"],"ikke verificeret")
-        self.assertEqual(r["PQA-14"]["status"],"afvigelse")
+    def test_unreceipted_edit_even_if_later_reverted(self):
+        path = self.root/'data/smagninger.csv'
+        raw = path.read_bytes()
+        path.write_bytes(raw + b'\n')
+        self.commit()
+        path.write_bytes(raw)
+        self.commit()
+        self.assertFalse(self.audit()['history']['ok'])
+        self.assertFalse(p.evaluate(self.base, self.base)['end']['ok'])
 
     def test_missing_sweetspot_never_green(self):
-        r=self.audit()
-        self.assertEqual(r["PQA-08"]["status"],"ikke verificeret")
-        self.assertEqual(r["PQA-09"]["status"],"ikke verificeret")
+        (self.root/'sweetspot.json').unlink()
+        self.assertFalse(self.audit()['lists']['ok'])
 
-
-if __name__=="__main__":
-    unittest.main()
+    def test_changed_sandbox(self):
+        (self.root/'sandbox/sweetspot.json').write_text('{}')
+        self.commit()
+        self.assertFalse(self.audit()['lists']['ok'])

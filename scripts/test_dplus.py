@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import dplus
+import pqa_weekly
 from journal import table
 
 
@@ -52,6 +53,9 @@ class Registration(unittest.TestCase):
                                   Genkøb=8, Anbefaling=8, Type='Hvid', Spor='Fylde & fad',
                                   Stilakse=5, Fylde=5, Sødme=5, Situation='Test', Note='Test'))
         tasted = register(bought)
+        report = pqa_weekly.evaluate(base, tasted)
+        self.assertEqual(report["history"], dict(ok=True, evidence=[bought, tasted]))
+        self.assertTrue(all(c["ok"] for c in report.values()), report)
         self.assertEqual(table((root / 'data/lager.csv').read_bytes())[1][-1]['Antal'], '1')
         with self.assertRaises(ValueError):
             dplus.verify(base, tasted)

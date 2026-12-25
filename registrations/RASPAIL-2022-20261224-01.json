@@ -1,0 +1,47 @@
+{
+  "base": "deee3332d1ca6e5321f452ffb2d379c1c0096307",
+  "order": {
+    "schema_version": 1,
+    "environment": "production",
+    "approved": true,
+    "registration_id": "RASPAIL-2022-20261224-01",
+    "approved_at": "2026-12-25T18:05:07.559Z",
+    "type": "tasting_and_stock",
+    "wine": {
+      "name": "Domaine Raspail-Ay Gigondas",
+      "vintage": 2022
+    },
+    "stock": {
+      "before": 6,
+      "delta": -1,
+      "after": 5
+    },
+    "tasting": {
+      "Type": "Rød",
+      "Spor": "Balanceret kraft",
+      "Stilakse": 7.5,
+      "Drikkeglæde": 9.5,
+      "Helhed": 9.5,
+      "Balance": 9.5,
+      "Stilmatch": 9.5,
+      "Genkøb": 9.5,
+      "Anbefaling": 9.5,
+      "Fylde": 5,
+      "Sødme": 5,
+      "Situation": "Juleaften med and, flæskesteg og traditionelt tilbehør.",
+      "Status": "Sweet spot",
+      "Temperatur": "17–19 °C",
+      "Glas": "Bordeaux",
+      "Note": "Jeg var særligt glad for den relativt læskende start, som blev efterfulgt af masser af smag og dybde i eftersmagen. Den bliver helt sikkert bedre med tiden, hvor den formentlig bliver mere rund. Smagt 24. december 2026. Luft: 60 min. Glas: Spiegelau Definition Bordeaux."
+    }
+  },
+  "result": {
+    "wine": {
+      "name": "Domaine Raspail-Ay Gigondas",
+      "vintage": 2022
+    },
+    "before": 6,
+    "after": 5,
+    "tasting_id": 41
+  }
+}

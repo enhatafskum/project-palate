@@ -7,7 +7,7 @@ import os
 import re
 import json
 from pathlib import Path
-from pqa_sources import csv_records
+from pqa_sources import csv_records, stocked_tasted_count
 
 _, tastings = csv_records(Path("data/smagninger.csv"))
 _, stock = csv_records(Path("data/lager.csv"))
@@ -15,9 +15,6 @@ candidates = json.loads(Path("sweetspot.json").read_text())
 wine_ids = {(row["Vin"], row["Årgang"]) for row in tastings}
 sweet_ids = {
     (row["Vin"], row["Årgang"]) for row in tastings if "Sweet spot" in row["Status"]
-}
-stocked_tasted = {
-    row["Vin"] for row in stock if int(row["Antal"]) > 0 and "Smagt" in row["Status"]
 }
 
 
@@ -68,7 +65,16 @@ with sync_playwright() as pw:
                 else len(sweet_ids)
             )
             expect(L("#kpiSweet")).to_have_text(str(sweet_count))
-            expect(L("#kpiBoth")).to_have_text(str(len(stocked_tasted)))
+            expect(L("#kpiBoth")).to_have_text(str(stocked_tasted_count(stock, tastings)))
+            # Duplicates, separate years, zero stock, unknown year and stale labels.
+            assert p.evaluate("""() => {
+                const item = (vintage, qty=1) => ({name:"Test", vintage, qty, status:"Ikke smagt"});
+                const stock = [item("2022"), item("2022"), item("2023"), item("2024",0), item("")];
+                const tasted = [item("2022.0"), item("2022"), item("2023"), item("2024"), item("2025")];
+                return [countStockedTasted(stock, tasted),
+                        countStockedTasted(stock, [...tasted, item("")]),
+                        countStockedTasted([{...item("2021"),status:"Smagt"}], tasted)];
+            }""") == [2, 3, 0]
             assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
             L('[data-type="Hvid"]').click()
             assert L("#trackFilters button").count() == 5

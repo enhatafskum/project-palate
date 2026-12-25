@@ -10,7 +10,7 @@ from urllib.error import URLError
 from urllib.request import Request, urlopen
 from urllib.parse import urljoin
 from playwright.sync_api import sync_playwright, expect
-from pqa_sources import csv_records
+from pqa_sources import csv_records, stocked_tasted_count
 
 PUBLIC = "https://enhatafskum.github.io/project-palate/"
 ASSETS = (
@@ -71,6 +71,8 @@ def verify(root, base, seconds):
             str(sum(int(r["Antal"]) for r in stock))
         )
         expect(page.locator("#kpiTasted")).to_have_text(str(len(tastings)))
+        both = stocked_tasted_count(stock, tastings)
+        expect(page.locator("#kpiBoth")).to_have_text(str(both))
         expect(page.locator("#palateDataAlert")).to_be_hidden()
         page.locator("#nav-sweetspot").click()
         expect(page.locator("#sweetspotSourceStatus")).to_have_text("")
@@ -84,7 +86,7 @@ def verify(root, base, seconds):
             raise ValueError(failures)
         browser.close()
     print(
-        f"PASS published files, browser data and KPIs: {len(stock)} stock rows, {len(tastings)} tastings"
+        f"PASS published files, browser data and KPIs: {len(stock)} stock rows, {len(tastings)} tastings, {both} stocked and tasted"
     )
 
 

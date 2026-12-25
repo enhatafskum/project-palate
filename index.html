@@ -1206,13 +1206,20 @@ function renderSweetSpots() {
   openSweetSpots.disabled = false;
 }
 
+// One positive stock position per tasted wine and vintage. Missing years match only each other.
+function countStockedTasted(stockRows, tastingRows) {
+  const key = row => JSON.stringify([row.name, String(row.vintage ?? "").replace(/^(\d{4})\.0+$/, "$1")]);
+  const tasted = new Set(tastingRows.map(key));
+  const available = new Set(stockRows.filter(row => row.qty > 0).map(key));
+  return [...available].filter(id => tasted.has(id)).length;
+}
+
 function renderKPIs() {
   const stock = inventory.reduce((a,b)=>a+b.qty,0);
   document.getElementById("kpiStock").textContent = stock;
   document.getElementById("kpiTasted").textContent = tastingCount;
   renderSweetSpots();
-  const stockedNames = new Set(inventory.filter(i=>i.qty>0 && i.status.includes("Smagt")).map(i=>i.name));
-  document.getElementById("kpiBoth").textContent = stockedNames.size;
+  document.getElementById("kpiBoth").textContent = countStockedTasted(inventory, wines);
 }
 
 function tracksForType(type) {

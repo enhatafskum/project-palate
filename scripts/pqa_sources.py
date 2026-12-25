@@ -31,6 +31,12 @@ def csv_records(path):
         return sorted(fields), records
 
 
+def stocked_tasted_count(stock, tastings):
+    """Count distinct wine/vintage pairs from parsed CSV records, regardless of labels."""
+    available = {(r["Vin"], r["Årgang"]) for r in stock if int(r["Antal"]) > 0}
+    return len(available.intersection((r["Vin"], r["Årgang"]) for r in tastings))
+
+
 def compare_csv(source, target):
     headers, expected = csv_records(source)
     actual_headers, actual = csv_records(target)

@@ -1,0 +1,47 @@
+{
+  "base": "7bb4d177e055b7296695b00d925ef599ff1f2ca8",
+  "order": {
+    "schema_version": 1,
+    "environment": "production",
+    "approved": true,
+    "registration_id": "CAVEJA-2022-20261224-01",
+    "approved_at": "2026-12-25T20:28:39.443Z",
+    "type": "tasting_and_stock",
+    "wine": {
+      "name": "Conte Zardi Caveja Sangiovese Rubicone",
+      "vintage": 2022
+    },
+    "stock": {
+      "before": 5,
+      "delta": -1,
+      "after": 4
+    },
+    "tasting": {
+      "Type": "Rød",
+      "Spor": "Balanceret kraft",
+      "Stilakse": 7.5,
+      "Drikkeglæde": 8.5,
+      "Helhed": 8.5,
+      "Balance": 8,
+      "Stilmatch": 8.5,
+      "Genkøb": 8,
+      "Anbefaling": 9,
+      "Fylde": 6,
+      "Sødme": 6,
+      "Situation": "Juleaften med and, flæskesteg og traditionelt tilbehør.",
+      "Status": "God reference",
+      "Temperatur": "19 °C",
+      "Glas": "Bordeaux",
+      "Note": "Det er et behageligt glas, som man nemt kan nyde, og som mange vil holde af, og dermed en flaske, som kan være god at have på lager. Dens fylde og sødme bevæger sig mod den højere ende, og derfor er den ikke så elegant og raffineret som eksempelvis Raspail-Ay. Smagt 24. december 2026. Luft: 30 min. Glas: Spiegelau Definition Bordeaux."
+    }
+  },
+  "result": {
+    "wine": {
+      "name": "Conte Zardi Caveja Sangiovese Rubicone",
+      "vintage": 2022
+    },
+    "before": 5,
+    "after": 4,
+    "tasting_id": 42
+  }
+}

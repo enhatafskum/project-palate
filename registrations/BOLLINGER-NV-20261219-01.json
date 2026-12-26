@@ -1,0 +1,40 @@
+{
+  "base": "bb0ffed46c6a482edd1b62dd4ae3bef4fe516993",
+  "order": {
+    "schema_version": 1,
+    "environment": "production",
+    "approved": true,
+    "registration_id": "BOLLINGER-NV-20261219-01",
+    "approved_at": "2026-12-26T10:59:03.482Z",
+    "type": "tasting",
+    "wine": {
+      "name": "Bollinger Special Cuvée Brut",
+      "vintage": null
+    },
+    "tasting": {
+      "Type": "Mousserende",
+      "Spor": "Mousserende",
+      "Stilakse": 7,
+      "Drikkeglæde": 9.5,
+      "Helhed": 9.5,
+      "Balance": 9.5,
+      "Stilmatch": 9.5,
+      "Genkøb": 9.5,
+      "Anbefaling": 9.5,
+      "Fylde": 5,
+      "Sødme": 5,
+      "Situation": "Aperitif med venner",
+      "Status": "Sweet spot",
+      "Temperatur": "10 °C",
+      "Glas": "Champagneglas",
+      "Note": "Denne champagne var en gave, som vi drak som aperitif med gode venner. Det overraskende var, at alle i selskabet fandt den særdeles velsmagende, også Catrine. Jeg hæftede mig særligt ved den gode balance mellem friskhed og fylde samt den komplekse smag og mineralitet. Smagt 19. december 2026. Luft: 0 min. Glas: Champagneglas. Intet lagertræk."
+    }
+  },
+  "result": {
+    "wine": {
+      "name": "Bollinger Special Cuvée Brut",
+      "vintage": null
+    },
+    "tasting_id": 43
+  }
+}

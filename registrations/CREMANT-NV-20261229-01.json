@@ -1,0 +1,28 @@
+{
+  "base": "91090ef4ee6a10b9c841542baaf8bc3f8f5fb6f2",
+  "order": {
+    "schema_version": 1,
+    "environment": "production",
+    "approved": true,
+    "registration_id": "CREMANT-NV-20261229-01",
+    "approved_at": "2026-12-29T07:30:52.523Z",
+    "type": "stock_correction",
+    "wine": {
+      "name": "Crémant de Limoux Brut",
+      "vintage": null
+    },
+    "stock": {
+      "before": 9,
+      "delta": -3,
+      "after": 6
+    }
+  },
+  "result": {
+    "wine": {
+      "name": "Crémant de Limoux Brut",
+      "vintage": null
+    },
+    "before": 9,
+    "after": 6
+  }
+}

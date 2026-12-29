@@ -1,0 +1,28 @@
+{
+  "base": "86994d74499962603c708e845ffc5ad80c9a00d8",
+  "order": {
+    "schema_version": 1,
+    "environment": "production",
+    "approved": true,
+    "registration_id": "PLINIANA-NV-20261229-01",
+    "approved_at": "2026-12-29T07:30:52.523Z",
+    "type": "stock_correction",
+    "wine": {
+      "name": "Cantine Pliniana Re Noire Primitivo di Manduria",
+      "vintage": null
+    },
+    "stock": {
+      "before": 8,
+      "delta": -1,
+      "after": 7
+    }
+  },
+  "result": {
+    "wine": {
+      "name": "Cantine Pliniana Re Noire Primitivo di Manduria",
+      "vintage": null
+    },
+    "before": 8,
+    "after": 7
+  }
+}

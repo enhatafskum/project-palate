@@ -1,0 +1,28 @@
+{
+  "base": "d8f21cdd93409ca6a60bb074b8199f6c785dd460",
+  "order": {
+    "schema_version": 1,
+    "environment": "production",
+    "approved": true,
+    "registration_id": "RASPAIL-2022-20270101-01",
+    "approved_at": "2027-01-01T09:55:37.519Z",
+    "type": "stock_correction",
+    "wine": {
+      "name": "Domaine Raspail-Ay Gigondas",
+      "vintage": 2022
+    },
+    "stock": {
+      "before": 5,
+      "delta": -3,
+      "after": 2
+    }
+  },
+  "result": {
+    "wine": {
+      "name": "Domaine Raspail-Ay Gigondas",
+      "vintage": 2022
+    },
+    "before": 5,
+    "after": 2
+  }
+}

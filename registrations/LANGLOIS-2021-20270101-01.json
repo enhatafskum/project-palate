@@ -1,0 +1,40 @@
+{
+  "base": "d5f99fd1d7db4de39a5bb76182feabcc326136d9",
+  "order": {
+    "schema_version": 1,
+    "environment": "production",
+    "approved": true,
+    "registration_id": "LANGLOIS-2021-20270101-01",
+    "approved_at": "2027-01-01T09:55:37.519Z",
+    "type": "stock_correction",
+    "wine": {
+      "name": "Langlois Crémant de Loire Blanc de Blancs",
+      "vintage": 2021
+    },
+    "stock": {
+      "before": 0,
+      "delta": 1,
+      "after": 1,
+      "new_row": {
+        "Vin": "Langlois Crémant de Loire Blanc de Blancs",
+        "Årgang": "2021",
+        "Type": "Mousserende",
+        "Spor": "Mousserende",
+        "Status": "Ikke registreret",
+        "PALATE-rolle": "Feltforsøg",
+        "Glas": "White",
+        "Temperatur": "9–10 °C",
+        "Note": "Gave. Økologisk dyrkede druer. Traditionel flaskegæring. Anbefalet servering.",
+        "Antal": "1"
+      }
+    }
+  },
+  "result": {
+    "wine": {
+      "name": "Langlois Crémant de Loire Blanc de Blancs",
+      "vintage": 2021
+    },
+    "before": 0,
+    "after": 1
+  }
+}
